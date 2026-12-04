@@ -62,6 +62,32 @@ export async function sendStage3PromotionEmail(input: { to: string; fullName: st
   }
 }
 
+/**
+ * Sent when an admin approves an access request. The button opens Access,
+ * where they sign in with their email and a one-time code.
+ */
+export async function sendAccessApprovedEmail(input: { to: string; fullName: string }) {
+  const email = renderEmail(await loadTemplateContent('access-approved'), {
+    key: 'access-approved',
+    fullName: input.fullName,
+    contactEmail: CONTACT_EMAIL,
+    link: `${siteUrl()}/access`,
+  })
+
+  const { error } = await getResend().emails.send({
+    from: getFrom(),
+    to: input.to,
+    replyTo: CONTACT_EMAIL,
+    subject: email.subject,
+    html: email.html,
+    text: email.text,
+  })
+
+  if (error) {
+    throw new Error(error.message || 'Failed to send email')
+  }
+}
+
 /** The example email the editor previews and test-sends. */
 export function renderSample(key: TemplateKey, content: TemplateContent): RenderedEmail {
   return renderEmail(content, sampleContext(key, CONTACT_EMAIL, siteUrl()))

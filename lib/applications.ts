@@ -101,6 +101,7 @@ const OPEN_DECISION_REQUEST = `EXISTS (
 const FOLDER_WHERE: Record<FolderId, string | null> = {
   all: null,
   'needs-decision': OPEN_DECISION_REQUEST,
+  'awaiting-approval': `a.status IN ('pending', 'under_review')`,
   new: `a.created_at > now() - interval '7 days'`,
   'stage-1': `a.access_stage = 1`,
   'stage-2': `a.access_stage = 2`,
@@ -191,7 +192,12 @@ export async function getApplication(id: string): Promise<Application | null> {
 }
 
 export type UpdateApplicationResult =
-  | { ok: true; application: Application; previousAccessStage: AccessStage }
+  | {
+      ok: true
+      application: Application
+      previousAccessStage: AccessStage
+      previousStatus: ApplicationStatus
+    }
   | { ok: false; error: string; code: 'not_found' | 'conflict' | 'invalid' }
 
 export async function updateApplication(input: {
@@ -281,6 +287,7 @@ export async function updateApplication(input: {
       ok: true as const,
       application: mapRow(refreshed.rows[0]),
       previousAccessStage: row.access_stage as AccessStage,
+      previousStatus: row.status,
     }
   })
 }

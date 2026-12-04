@@ -4,6 +4,7 @@
 export type FolderId =
   | 'all'
   | 'needs-decision'
+  | 'awaiting-approval'
   | 'new'
   | 'stage-1'
   | 'stage-2'
@@ -54,6 +55,13 @@ export const FOLDERS: FolderDef[] = [
     label: 'Needs your decision',
     hint: 'They have asked to enter Stage 3 (The Decision). The person waiting longest is first.',
     empty: 'No one is waiting for you right now.',
+  },
+  {
+    id: 'awaiting-approval',
+    group: 'start',
+    label: 'Waiting for approval',
+    hint: 'New requests you have not approved yet. They cannot sign in until you approve them; approving sends them the approval email.',
+    empty: 'No one is waiting for approval.',
   },
   {
     id: 'new',

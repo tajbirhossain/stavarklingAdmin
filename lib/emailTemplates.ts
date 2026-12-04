@@ -9,6 +9,7 @@
 
 export type TemplateKey =
   | 'application-received'
+  | 'access-approved'
   | 'access-otp'
   | 'stage3-promotion'
   | 'acquisition-confirmation'
@@ -108,11 +109,11 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
       heading: 'Request received',
       greeting: 'Dear {{firstName}},',
       intro:
-        'Thank you. Your request for private access to *Stavarkle #1 — Universe. Decided.* has been received and is now under review.',
+        'Thank you. Your request for private access to *Stavarkle #1 — Universe. Decided.* has been received and is now awaiting approval.',
       stepsTitle: 'What happens next',
       steps: [
         '1. Every request is reviewed personally.',
-        '2. If access is granted, you will hear from me by email.',
+        '2. Once your request is approved, you will receive an email from me.',
         '3. You can then enter Access with this email address and a one-time code sent to it.',
       ].join('\n'),
       closing:
@@ -120,11 +121,46 @@ export const EMAIL_TEMPLATES: TemplateDef[] = [
       footnote:
         'If you did not make this request, you can safely ignore this message. Questions: {{contactEmail}}.',
     },
-    textDefaults: {
+  },
+  {
+    key: 'access-approved',
+    name: 'Access approved',
+    recipient: 'Applicant',
+    sentWhen: 'When you approve their access request (status set to Approved). The button opens Access.',
+    variables: [FIRST_NAME_VAR, FULL_NAME_VAR, CONTACT_VAR],
+    fields: [
+      SUBJECT,
+      PREHEADER,
+      KICKER,
+      HEADING,
+      GREETING,
+      { id: 'intro', label: 'Message', kind: 'text', required: true },
+      { id: 'boxLabel', label: 'Highlight box: small label', kind: 'line' },
+      { id: 'boxTitle', label: 'Highlight box: title', kind: 'line' },
+      { id: 'boxText', label: 'Highlight box: text', kind: 'text' },
+      { id: 'note', label: 'How to enter (below the box)', kind: 'text' },
+      {
+        id: 'buttonLabel',
+        label: 'Button text',
+        kind: 'line',
+        required: true,
+        help: 'The button always opens Access on the website.',
+      },
+    ],
+    defaults: {
+      subject: 'Your access to Stavarkling has been approved',
+      preheader: 'Your request has been approved. Stage 1, The Beginning, is now open to you.',
+      kicker: 'Private Access',
+      heading: 'Your request has been approved',
+      greeting: 'Dear {{firstName}},',
       intro:
-        'Thank you. Your request for private access to Stavarkle #1 - Universe. Decided. has been received and is now under review.',
-      footnote:
-        'If you did not make this request, you can safely ignore this message. Questions: {{contactEmail}}',
+        'Thank you for your patience. Your request for private access to *Universe. Decided.* has been approved, and the first stage is now open to you.',
+      boxLabel: 'Stage 01 of 03',
+      boxTitle: 'The Beginning',
+      boxText: 'An artwork. An experiment.\nAn outcome yet to be decided.',
+      note:
+        'To enter, open Access and use this email address. A one-time code will be sent to you to confirm it is you.',
+      buttonLabel: 'Enter Access →',
     },
   },
   {
@@ -553,6 +589,7 @@ export type RenderContext =
   | { key: 'application-received'; fullName: string; contactEmail: string }
   | { key: 'access-otp'; code: string; contactEmail: string }
   | { key: 'stage3-promotion'; fullName: string; contactEmail: string; link: string }
+  | { key: 'access-approved'; fullName: string; contactEmail: string; link: string }
   | { key: 'acquisition-confirmation'; fullName: string; contactEmail: string }
   | {
       key: 'acquisition-alert'
@@ -631,6 +668,29 @@ export function renderEmail(content: TemplateContent, ctx: RenderContext): Rende
         ]),
       }
     }
+    case 'access-approved': {
+      const vars = { firstName: firstNameOf(ctx.fullName), fullName: ctx.fullName, contactEmail: ctx.contactEmail }
+      return {
+        subject: plain(c.subject, vars),
+        html: renderCard(c, vars, {
+          contactEmail: ctx.contactEmail,
+          box: { centered: true, italic: true },
+          button: { href: ctx.link },
+        }),
+        text: textOf([
+          has(c.kicker) && plain(c.kicker, vars).toUpperCase(),
+          plain(c.heading, vars), '',
+          p(c.greeting, vars), '',
+          plain(c.intro, vars), '',
+          (has(c.boxLabel) || has(c.boxTitle)) &&
+            [p(c.boxLabel, vars), p(c.boxTitle, vars)].filter(Boolean).join(' - ').toUpperCase(),
+          p(c.boxText, vars), '',
+          p(c.note, vars), '',
+          `${plain(c.buttonLabel, vars).replace(/\s*→\s*$/, '').toUpperCase()}: ${ctx.link}`, '',
+          ctx.contactEmail,
+        ]),
+      }
+    }
     case 'acquisition-confirmation': {
       const vars = { firstName: firstNameOf(ctx.fullName), fullName: ctx.fullName, contactEmail: ctx.contactEmail }
       return {
@@ -685,6 +745,8 @@ export function sampleContext(key: TemplateKey, contactEmail: string, siteUrl: s
       return { key, code: s.code, contactEmail }
     case 'stage3-promotion':
       return { key, fullName: s.fullName, contactEmail, link: `${siteUrl}/access/stage-3` }
+    case 'access-approved':
+      return { key, fullName: s.fullName, contactEmail, link: `${siteUrl}/access` }
     case 'acquisition-alert':
       return {
         key,

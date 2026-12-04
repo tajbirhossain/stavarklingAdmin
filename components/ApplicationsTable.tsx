@@ -13,7 +13,7 @@ import {
   DRAG_TYPE_TEST,
   encodeDragApplicant,
 } from '@/lib/testFolderClient'
-import { moveApplicant, useMoveTasks } from '@/lib/testFolderMoves'
+import { approveApplicant, moveApplicant, useMoveTasks } from '@/lib/testFolderMoves'
 import type { Application } from '@/lib/types'
 
 const iconProps = {
@@ -148,6 +148,23 @@ export default function ApplicationsTable({
               </td>
               <td>
                 <div className="cell-actions">
+                  {app.status === 'pending' || app.status === 'under_review' ? (
+                    <button
+                      type="button"
+                      className="btn-primary btn-sm"
+                      onClick={() =>
+                        void approveApplicant(
+                          { id: app.id, name: app.fullName, updatedAt: app.updatedAt },
+                          () => router.refresh()
+                        )
+                      }
+                      disabled={isMoving(app.id)}
+                      title="Opens Access to them and sends the approval email"
+                      aria-label={`Approve ${app.fullName}`}
+                    >
+                      Approve
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     className="btn-ghost btn-sm"

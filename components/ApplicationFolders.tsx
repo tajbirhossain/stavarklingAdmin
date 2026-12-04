@@ -111,7 +111,8 @@ export default function ApplicationFolders({
               {items.map((f) => {
                 const count = counts[f.id]
                 const isActive = f.id === active
-                const urgent = f.id === 'needs-decision' && count > 0
+                const urgent =
+                  (f.id === 'needs-decision' || f.id === 'awaiting-approval') && count > 0
                 const droppable = accepts(f.id, dragKind)
                 return (
                   <li key={f.id}>

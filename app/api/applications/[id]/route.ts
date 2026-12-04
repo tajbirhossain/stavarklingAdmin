@@ -5,7 +5,7 @@ import {
   isApplicationStatus,
   updateApplication,
 } from '@/lib/applications'
-import { sendStage3PromotionEmail } from '@/lib/accessEmail'
+import { sendAccessApprovedEmail, sendStage3PromotionEmail } from '@/lib/accessEmail'
 import { toPublicDbMessage } from '@/lib/db'
 import { runIdempotent } from '@/lib/idempotency'
 import { getIdempotencyKey, requireAdminSession } from '@/lib/requireAdmin'
@@ -73,6 +73,25 @@ export async function PATCH(request: Request, { params }: Params) {
         return { status: statusCode, body: { error: result.error } }
       }
 
+      // Approving the request opens Access and tells them by email.
+      // Only on a real change into Approved, so saving again never re-sends.
+      let approvedEmailSent = false
+      let approvedEmailError: string | undefined
+      const approved =
+        result.application.status === 'approved' && result.previousStatus !== 'approved'
+      if (approved) {
+        try {
+          await sendAccessApprovedEmail({
+            to: result.application.email,
+            fullName: result.application.fullName,
+          })
+          approvedEmailSent = true
+        } catch (err) {
+          console.error('access approved email failed', err)
+          approvedEmailError = err instanceof Error ? err.message : 'Email failed'
+        }
+      }
+
       // Promoting someone to Stage 3 from here tells them by email too.
       // Only on a real change into Stage 3, so saving again never re-sends.
       let emailSent = false
@@ -99,6 +118,9 @@ export async function PATCH(request: Request, { params }: Params) {
           promotedToStage3: promoted,
           emailSent,
           emailError,
+          approved,
+          approvedEmailSent,
+          approvedEmailError,
         },
       }
     }

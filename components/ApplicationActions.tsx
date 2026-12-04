@@ -54,6 +54,8 @@ export default function ApplicationActions({
   }, [application.id, application.status, application.accessStage, application.updatedAt])
 
   const dirty = status !== application.status || stage !== application.accessStage
+  const awaitingApproval =
+    application.status === 'pending' || application.status === 'under_review'
 
   useEffect(() => {
     if (!message) return
@@ -61,7 +63,7 @@ export default function ApplicationActions({
     return () => window.clearTimeout(id)
   }, [message])
 
-  async function save() {
+  async function save(override?: { status: ApplicationStatus }) {
     setBusy(true)
     setMessage(null)
     setError(null)
@@ -73,7 +75,7 @@ export default function ApplicationActions({
           'Idempotency-Key': idempotencyKeyRef.current,
         },
         body: JSON.stringify({
-          status,
+          status: override?.status ?? status,
           accessStage: stage,
           expectedUpdatedAt,
         }),
@@ -101,17 +103,25 @@ export default function ApplicationActions({
       setStatus(saved.status)
       setStage(saved.accessStage)
       idempotencyKeyRef.current = newIdempotencyKey()
-      if (data.promotedToStage3 && data.emailSent) {
-        setMessage('Changes saved. They have been emailed about Stage 3.')
-      } else if (data.promotedToStage3) {
-        setMessage('Changes saved')
-        setError(
-          `The Stage 3 email could not be sent${
-            typeof data.emailError === 'string' ? ` (${data.emailError})` : ''
-          }. Use "Send email" to tell them manually.`
-        )
-      } else {
-        setMessage('Changes saved')
+      const sent: string[] = []
+      const failed: string[] = []
+      if (data.approved) {
+        if (data.approvedEmailSent) sent.push('their approval')
+        else failed.push(`The approval email could not be sent${typeof data.approvedEmailError === 'string' ? ` (${data.approvedEmailError})` : ''}.`)
+      }
+      if (data.promotedToStage3) {
+        if (data.emailSent) sent.push('Stage 3')
+        else failed.push(`The Stage 3 email could not be sent${typeof data.emailError === 'string' ? ` (${data.emailError})` : ''}.`)
+      }
+      setMessage(
+        data.approved
+          ? `Approved. Access is now open to them${sent.length ? ` and they have been emailed about ${sent.join(' and ')}` : ''}.`
+          : sent.length
+            ? `Changes saved. They have been emailed about ${sent.join(' and ')}.`
+            : 'Changes saved'
+      )
+      if (failed.length) {
+        setError(`${failed.join(' ')} Use "Send email" to tell them manually.`)
       }
       router.refresh()
     } catch {
@@ -128,6 +138,30 @@ export default function ApplicationActions({
         <h2 className="panel-title font-display">Manage access</h2>
         <p className="panel-sub">Update review status or advance their journey stage.</p>
       </div>
+
+      {awaitingApproval ? (
+        <div className="approve-callout">
+          <p className="approve-callout-title">Waiting for your approval</p>
+          <p className="panel-sub">
+            They cannot sign in yet. Approving opens Access (Stage 1) and emails them.
+          </p>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => save({ status: 'approved' })}
+            disabled={busy}
+          >
+            {busy ? (
+              <>
+                <span className="spinner spinner-sm" aria-hidden="true" />
+                Approving…
+              </>
+            ) : (
+              'Approve access'
+            )}
+          </button>
+        </div>
+      ) : null}
 
       <label className="field">
         <span>Status</span>
@@ -159,6 +193,16 @@ export default function ApplicationActions({
         </select>
       </label>
 
+      {status === 'approved' && application.status !== 'approved' ? (
+        <p className="panel-sub">
+          Saving will open Access to them and email them that their request is approved.
+        </p>
+      ) : null}
+      {status !== 'approved' && application.status === 'approved' ? (
+        <p className="panel-sub">
+          Saving will close Access: they will be signed out and cannot sign in again.
+        </p>
+      ) : null}
       {stage === 3 && application.accessStage < 3 ? (
         <p className="panel-sub">
           Saving will email them that they have been promoted to Stage 3.
@@ -167,8 +211,8 @@ export default function ApplicationActions({
 
       <button
         type="button"
-        className="btn-primary"
-        onClick={save}
+        className={awaitingApproval ? 'btn-ghost' : 'btn-primary'}
+        onClick={() => save()}
         disabled={busy || !dirty}
       >
         {busy ? 'Saving…' : dirty ? 'Save changes' : 'No changes to save'}
