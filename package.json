@@ -11,7 +11,8 @@
     "admin:migrate": "node scripts/apply-admin-migration.mjs",
     "db:migrate": "node scripts/apply-migration.mjs",
     "admin:verify-env": "node scripts/verify-env.mjs",
-    "mail:probe": "node scripts/probe-zoho-mail.mjs"
+    "mail:probe": "node scripts/probe-zoho-mail.mjs",
+    "email-templates:sync": "node scripts/sync-email-templates.mjs"
   },
   "dependencies": {
     "next": "16.3.5",

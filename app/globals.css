@@ -2191,3 +2191,366 @@ textarea {
     animation-duration: 2.5s;
   }
 }
+
+/* ——— Email templates ——— */
+
+.template-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.template-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.1rem 1.35rem;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.template-card:hover {
+  border-color: color-mix(in srgb, var(--brand) 35%, var(--line));
+  box-shadow: 0 0 0 3px var(--brand-glow);
+}
+
+.template-card-main {
+  min-width: 0;
+}
+
+.template-card-name {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.template-card-subject {
+  margin: 0.25rem 0 0;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.template-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.template-card-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.template-tag {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.template-tag.is-custom {
+  border-color: transparent;
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.tpl-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 1180px) {
+  .tpl-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+
+  .tpl-preview {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100vh - 2rem);
+    overflow: auto;
+  }
+}
+
+.tpl-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.tpl-help {
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  background: var(--brand-soft);
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.tpl-help p {
+  margin: 0 0 0.6rem;
+}
+
+.tpl-help code,
+.tpl-var {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+}
+
+.tpl-help code {
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.tpl-vars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.tpl-var {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--line));
+  border-radius: 8px;
+  background: #fff;
+  color: var(--brand);
+  cursor: pointer;
+}
+
+.tpl-var small {
+  font-family: var(--font-sans), sans-serif;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.tpl-var:hover {
+  border-color: var(--brand);
+}
+
+.tpl-field-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.tpl-field label {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.tpl-optional {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.tpl-field input,
+.tpl-field textarea,
+.tpl-test input {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.tpl-field textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.tpl-field input:focus,
+.tpl-field textarea:focus,
+.tpl-test input:focus {
+  border-color: color-mix(in srgb, var(--brand) 55%, var(--line-strong));
+  box-shadow: 0 0 0 3px var(--brand-glow);
+}
+
+.tpl-field.has-error input,
+.tpl-field.has-error textarea {
+  border-color: var(--danger);
+}
+
+.tpl-field-note {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.3rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.tpl-count {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.tpl-restore {
+  border: 0;
+  background: transparent;
+  color: var(--brand);
+  font-size: 0.82rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.tpl-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--danger);
+  border-radius: 10px;
+  background: var(--danger);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tpl-saved-note {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.tpl-preview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.tpl-tabs {
+  display: inline-flex;
+  padding: 0.2rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.tpl-tabs button {
+  border: 0;
+  background: transparent;
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tpl-tabs button.is-active {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.tpl-narrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.tpl-subject {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-weight: 600;
+}
+
+.tpl-subject span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.tpl-sample-note {
+  margin: 0.4rem 0 0.75rem;
+  font-size: 0.82rem;
+}
+
+.tpl-frame-wrap {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.tpl-frame-wrap.is-narrow {
+  max-width: 375px;
+  margin: 0 auto;
+}
+
+.tpl-frame {
+  display: block;
+  width: 100%;
+  min-height: 420px;
+  border: 0;
+}
+
+.tpl-text {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  white-space: pre-wrap;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.tpl-test {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.tpl-test label {
+  font-weight: 600;
+}
+
+.tpl-test-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tpl-test p {
+  margin: 0;
+  font-size: 0.82rem;
+}

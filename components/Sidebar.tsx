@@ -67,6 +67,14 @@ function NavIcon({ name }: { name: (typeof NAV_ITEMS)[number]['icon'] }) {
           <path d="M9 12h6M12 9v6" />
         </svg>
       )
+    case 'templates':
+      return (
+        <svg {...common}>
+          <rect x="3" y="5" width="18" height="14" rx="1.5" />
+          <path d="m3 7 9 6 9-6" />
+          <path d="M14 17h4" />
+        </svg>
+      )
     case 'settings':
       return (
         <svg {...common}>

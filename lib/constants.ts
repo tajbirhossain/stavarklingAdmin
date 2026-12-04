@@ -28,6 +28,7 @@ export const NAV_ITEMS = [
   { href: '/stage-requests', label: 'Stage requests', icon: 'stages' as const },
   { href: '/acquisitions', label: 'Acquisition', icon: 'acquisition' as const },
   { href: '/messages', label: 'Messages', icon: 'messages' as const },
+  { href: '/email-templates', label: 'Email templates', icon: 'templates' as const },
   { href: '/subscribers', label: 'Subscribers', icon: 'subscribers' as const },
   { href: '/settings', label: 'Settings', icon: 'settings' as const },
 ]
