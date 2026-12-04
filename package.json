@@ -9,6 +9,7 @@
     "lint": "eslint",
     "admin:set-password": "node scripts/set-admin-password.mjs",
     "admin:migrate": "node scripts/apply-admin-migration.mjs",
+    "db:migrate": "node scripts/apply-migration.mjs",
     "admin:verify-env": "node scripts/verify-env.mjs",
     "mail:probe": "node scripts/probe-zoho-mail.mjs"
   },

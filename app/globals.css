@@ -1971,3 +1971,223 @@ textarea {
     flex-wrap: nowrap;
   }
 }
+
+/* ——— Test applicants folder: drag and drop ——— */
+
+.data-table tr.is-draggable-row {
+  cursor: grab;
+}
+
+.data-table tr.is-dragging {
+  opacity: 0.45;
+}
+
+.data-table tr.is-moving {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.drag-grip {
+  display: inline-flex;
+  align-self: center;
+  color: var(--line-strong);
+  flex-shrink: 0;
+}
+
+.data-table tr.is-draggable-row:hover .drag-grip {
+  color: var(--muted);
+}
+
+.folder-item.is-test-folder:not(.is-active):not(.is-empty) .folder-item-count {
+  border-color: transparent;
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.folder-nav.is-dragging .folder-item:not(.is-drop-target) {
+  opacity: 0.45;
+}
+
+.folder-item.is-drop-target {
+  border: 1px dashed color-mix(in srgb, var(--brand) 55%, var(--line));
+  background: var(--brand-soft);
+}
+
+.folder-item.is-drop-over {
+  border-style: solid;
+  border-color: var(--brand);
+  background: rgba(154, 35, 73, 0.16);
+  box-shadow: 0 0 0 3px var(--brand-glow);
+  color: var(--brand);
+}
+
+.folder-nav.is-busy {
+  cursor: progress;
+}
+
+.folder-drop-hint {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* ——— Test applicants: move progress ——— */
+
+.spinner {
+  display: inline-block;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: move-spin 0.7s linear infinite;
+  vertical-align: -0.15em;
+}
+
+.spinner-sm {
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-right: 0.35rem;
+}
+
+@keyframes move-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.data-table tr.is-moving td {
+  background: var(--brand-soft);
+}
+
+.move-status {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: min(24rem, calc(100vw - 2.5rem));
+}
+
+.move-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 0.95rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--brand);
+  border-radius: 12px;
+  box-shadow: 0 14px 34px rgba(23, 19, 21, 0.16);
+  animation: move-card-in 0.18s ease-out;
+}
+
+.move-card.is-done {
+  border-left-color: var(--success);
+}
+
+.move-card.is-error {
+  border-left-color: var(--danger);
+}
+
+@keyframes move-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.move-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.move-card.is-done .move-card-icon {
+  color: var(--success);
+  background: var(--success-soft);
+}
+
+.move-card.is-error .move-card-icon {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.move-card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.move-card-title {
+  margin: 0.15rem 0 0;
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.move-card-error {
+  margin: 0.3rem 0 0;
+  color: var(--danger);
+  font-size: 0.86rem;
+}
+
+.move-card-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.move-card-bar {
+  position: relative;
+  height: 3px;
+  margin-top: 0.55rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--brand-soft);
+}
+
+.move-card-bar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--brand);
+  animation: move-bar 1.1s ease-in-out infinite;
+}
+
+@keyframes move-bar {
+  from {
+    left: -40%;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+.move-card-close {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .move-card-bar span,
+  .move-card {
+    animation-duration: 2.5s;
+  }
+}

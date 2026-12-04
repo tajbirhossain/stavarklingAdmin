@@ -13,8 +13,9 @@ export type FolderId =
   | 'pending'
   | 'under-review'
   | 'approved'
+  | 'test'
 
-export type FolderGroupId = 'start' | 'journey' | 'closed' | 'review'
+export type FolderGroupId = 'start' | 'journey' | 'closed' | 'review' | 'testing'
 
 export type FolderDef = {
   id: FolderId
@@ -33,7 +34,11 @@ export const FOLDER_GROUPS: { id: FolderGroupId; label: string }[] = [
   { id: 'journey', label: 'Where they are' },
   { id: 'closed', label: 'Closed out' },
   { id: 'review', label: 'Review status' },
+  { id: 'testing', label: 'Testing' },
 ]
+
+/** Applicants filed here are left out of every other folder. */
+export const TEST_FOLDER_ID = 'test' satisfies FolderId
 
 export const FOLDERS: FolderDef[] = [
   {
@@ -113,6 +118,13 @@ export const FOLDERS: FolderDef[] = [
     label: 'Approved',
     hint: 'Applications marked "Approved".',
     empty: 'No applications are marked approved.',
+  },
+  {
+    id: 'test',
+    group: 'testing',
+    label: 'Test applicants',
+    hint: 'Test entries, kept out of every other folder. Nothing about them is changed. Drag one onto another folder, or use "Remove from Test", to put it back.',
+    empty: 'No test applicants. Drag an applicant here, or use "Move to Test" on their row.',
   },
 ]
 

@@ -2,6 +2,7 @@ import ErrorBanner from '@/components/ErrorBanner'
 import ApplicationFilters from '@/components/ApplicationFilters'
 import ApplicationFolders from '@/components/ApplicationFolders'
 import ApplicationsTable from '@/components/ApplicationsTable'
+import TestMoveStatus from '@/components/TestMoveStatus'
 import { getFolderCounts, listApplications } from '@/lib/applications'
 import { getFolder, isFolderId, type FolderId } from '@/lib/applicationFolders'
 import { loadOrError } from '@/lib/loadOrError'
@@ -115,6 +116,8 @@ export default async function ApplicationsPage({
           </div>
         </div>
       )}
+
+      <TestMoveStatus />
     </div>
   )
 }

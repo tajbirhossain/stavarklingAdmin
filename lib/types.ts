@@ -21,6 +21,8 @@ export type Application = {
   createdAt: string
   updatedAt: string
   pendingStageRequest: boolean
+  /** Filed under "Test applicants" in the admin panel. */
+  isTest?: boolean
 }
 
 export type StageRequest = {

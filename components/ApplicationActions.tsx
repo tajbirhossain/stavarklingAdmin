@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { STATUS_OPTIONS, STAGE_LABELS } from '@/lib/constants'
 import { applicantComposeHref } from '@/lib/composeMail'
+import { setTestFolder } from '@/lib/testFolderClient'
 import type { AccessStage, Application, ApplicationStatus } from '@/lib/types'
 
 function newIdempotencyKey() {
@@ -27,6 +28,24 @@ export default function ApplicationActions({
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const idempotencyKeyRef = useRef(newIdempotencyKey())
+  const [movingTest, setMovingTest] = useState(false)
+
+  // Only files them in/out of "Test applicants"; status, stage and updatedAt stay put.
+  async function toggleTest() {
+    setMovingTest(true)
+    setMessage(null)
+    setError(null)
+    const err = await setTestFolder(application.id, !application.isTest)
+    setMovingTest(false)
+    if (err) {
+      setError(err)
+      return
+    }
+    setMessage(
+      application.isTest ? 'Removed from Test applicants' : 'Moved to Test applicants'
+    )
+    router.refresh()
+  }
 
   useEffect(() => {
     setStatus(application.status)
@@ -161,6 +180,19 @@ export default function ApplicationActions({
       >
         Send email
       </Link>
+
+      <button
+        type="button"
+        className="btn-ghost"
+        onClick={toggleTest}
+        disabled={busy || movingTest}
+      >
+        {movingTest
+          ? 'Moving…'
+          : application.isTest
+            ? 'Remove from Test applicants'
+            : 'Move to Test applicants'}
+      </button>
 
       {message ? (
         <p className="form-success" role="status">

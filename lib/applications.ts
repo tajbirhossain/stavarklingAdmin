@@ -1,5 +1,10 @@
 import { withClient, withTransaction } from '@/lib/db'
-import { FOLDERS, type FolderCounts, type FolderId } from '@/lib/applicationFolders'
+import {
+  FOLDERS,
+  TEST_FOLDER_ID,
+  type FolderCounts,
+  type FolderId,
+} from '@/lib/applicationFolders'
 import type { AccessStage, Application, ApplicationStatus } from '@/lib/types'
 
 type ApplicationRow = {
@@ -16,6 +21,7 @@ type ApplicationRow = {
   created_at: Date
   updated_at: Date
   pending_stage_request: boolean
+  is_test: boolean
 }
 
 function mapRow(row: ApplicationRow): Application {
@@ -33,8 +39,15 @@ function mapRow(row: ApplicationRow): Application {
     createdAt: row.created_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),
     pendingStageRequest: row.pending_stage_request,
+    isTest: row.is_test,
   }
 }
+
+// Test applicants live in their own table so filing someone there never
+// changes their access_applications row (status, stage, updated_at…).
+const IS_TEST = `EXISTS (
+  SELECT 1 FROM admin_test_applicants t WHERE t.application_id = a.id
+)`
 
 const SELECT_BASE = `
   SELECT
@@ -55,7 +68,8 @@ const SELECT_BASE = `
       FROM access_stage_requests r
       WHERE r.application_id = a.id
         AND r.from_stage = a.access_stage
-    ) AS pending_stage_request
+    ) AS pending_stage_request,
+    ${IS_TEST} AS is_test
   FROM access_applications a
 `
 
@@ -96,13 +110,21 @@ const FOLDER_WHERE: Record<FolderId, string | null> = {
   pending: `a.status = 'pending'`,
   'under-review': `a.status = 'under_review'`,
   approved: `a.status = 'approved'`,
+  test: IS_TEST,
+}
+
+// Every folder except "Test applicants" leaves test applicants out.
+function folderWhere(id: FolderId): string {
+  if (id === TEST_FOLDER_ID) return IS_TEST
+  const base = FOLDER_WHERE[id]
+  return base ? `(${base}) AND NOT ${IS_TEST}` : `NOT ${IS_TEST}`
 }
 
 export async function getFolderCounts(): Promise<FolderCounts> {
   return withClient(async (client) => {
     const selects = FOLDERS.map(
       (f) =>
-        `COUNT(*) FILTER (WHERE ${FOLDER_WHERE[f.id] ?? 'true'})::int AS "${f.id}"`
+        `COUNT(*) FILTER (WHERE ${folderWhere(f.id)})::int AS "${f.id}"`
     ).join(',\n         ')
     const result = await client.query<Record<string, number>>(
       `SELECT ${selects} FROM access_applications a`
@@ -124,8 +146,8 @@ export async function listApplications(filters?: {
     const where: string[] = []
     const params: unknown[] = []
 
-    const folderWhere = filters?.folder ? FOLDER_WHERE[filters.folder] : null
-    if (folderWhere) where.push(folderWhere)
+    // No folder (the JSON API) keeps listing everyone, test applicants included.
+    if (filters?.folder) where.push(folderWhere(filters.folder))
 
     if (filters?.status && filters.status !== 'all') {
       params.push(filters.status)
@@ -260,5 +282,40 @@ export async function updateApplication(input: {
       application: mapRow(refreshed.rows[0]),
       previousAccessStage: row.access_stage as AccessStage,
     }
+  })
+}
+
+/**
+ * File an applicant under "Test applicants", or take them out again.
+ * Only admin_test_applicants changes; the applicant's own row is untouched.
+ * Safe to repeat: adding twice or removing twice is a no-op.
+ */
+export async function setTestApplicant(input: {
+  id: string
+  isTest: boolean
+  adminId: string | null
+}): Promise<{ ok: true; isTest: boolean } | { ok: false; code: 'not_found' }> {
+  return withClient(async (client) => {
+    const exists = await client.query(
+      `SELECT 1 FROM access_applications WHERE id = $1 LIMIT 1`,
+      [input.id]
+    )
+    if (!exists.rows[0]) return { ok: false as const, code: 'not_found' as const }
+
+    if (input.isTest) {
+      // The FK still guards a delete that lands between the check and here.
+      await client.query(
+        `INSERT INTO admin_test_applicants (application_id, marked_by)
+         VALUES ($1, $2)
+         ON CONFLICT (application_id) DO NOTHING`,
+        [input.id, input.adminId]
+      )
+    } else {
+      await client.query(
+        `DELETE FROM admin_test_applicants WHERE application_id = $1`,
+        [input.id]
+      )
+    }
+    return { ok: true as const, isTest: input.isTest }
   })
 }

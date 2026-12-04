@@ -1,9 +1,19 @@
+'use client'
+
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
 import Avatar from '@/components/Avatar'
 import StatusBadge from '@/components/StatusBadge'
 import StageBadge from '@/components/StageBadge'
 import { applicantComposeHref } from '@/lib/composeMail'
 import { formatRelative, truncate } from '@/lib/format'
+import {
+  DRAG_TYPE_REAL,
+  DRAG_TYPE_TEST,
+  encodeDragApplicant,
+} from '@/lib/testFolderClient'
+import { moveApplicant, useMoveTasks } from '@/lib/testFolderMoves'
 import type { Application } from '@/lib/types'
 
 const iconProps = {
@@ -23,6 +33,34 @@ export default function ApplicationsTable({
 }: {
   applications: Application[]
 }) {
+  const router = useRouter()
+  const [draggingId, setDraggingId] = useState<string | null>(null)
+  const moves = useMoveTasks()
+
+  // Saving, or saved and waiting for the refreshed list to drop the row.
+  function isMoving(id: string) {
+    return moves.some((t) => t.id === id && t.status !== 'error')
+  }
+
+  function moveTest(app: Application) {
+    void moveApplicant({ id: app.id, name: app.fullName }, !app.isTest, () =>
+      router.refresh()
+    )
+  }
+
+  function onDragStart(e: React.DragEvent, app: Application) {
+    if (isMoving(app.id)) {
+      e.preventDefault()
+      return
+    }
+    e.dataTransfer.setData(
+      app.isTest ? DRAG_TYPE_TEST : DRAG_TYPE_REAL,
+      encodeDragApplicant({ id: app.id, name: app.fullName })
+    )
+    e.dataTransfer.effectAllowed = 'move'
+    setDraggingId(app.id)
+  }
+
   if (applications.length === 0) {
     return (
       <div className="empty-state">
@@ -50,9 +88,37 @@ export default function ApplicationsTable({
         </thead>
         <tbody>
           {applications.map((app) => (
-            <tr key={app.id}>
+            <tr
+              key={app.id}
+              draggable={!isMoving(app.id)}
+              aria-busy={isMoving(app.id) || undefined}
+              onDragStart={(e) => onDragStart(e, app)}
+              onDragEnd={() => setDraggingId(null)}
+              className={[
+                'is-draggable-row',
+                draggingId === app.id ? 'is-dragging' : '',
+                isMoving(app.id) ? 'is-moving' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              title={
+                app.isTest
+                  ? 'Drag onto another folder to take out of Test applicants'
+                  : 'Drag onto “Test applicants” to file as a test'
+              }
+            >
               <td>
                 <div className="cell-person">
+                  <span className="drag-grip" aria-hidden="true">
+                    <svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor">
+                      <circle cx="2" cy="2" r="1.5" />
+                      <circle cx="8" cy="2" r="1.5" />
+                      <circle cx="2" cy="8" r="1.5" />
+                      <circle cx="8" cy="8" r="1.5" />
+                      <circle cx="2" cy="14" r="1.5" />
+                      <circle cx="8" cy="14" r="1.5" />
+                    </svg>
+                  </span>
                   <Avatar name={app.fullName} />
                   <div className="cell-stack">
                     <Link href={`/applications/${app.id}`} className="cell-primary cell-name">
@@ -82,6 +148,26 @@ export default function ApplicationsTable({
               </td>
               <td>
                 <div className="cell-actions">
+                  <button
+                    type="button"
+                    className="btn-ghost btn-sm"
+                    onClick={() => moveTest(app)}
+                    disabled={isMoving(app.id)}
+                    aria-label={
+                      app.isTest
+                        ? `Remove ${app.fullName} from Test applicants`
+                        : `Move ${app.fullName} to Test applicants`
+                    }
+                  >
+                    {isMoving(app.id) ? (
+                      <>
+                        <span className="spinner spinner-sm" aria-hidden="true" />
+                        Moving…
+                      </>
+                    ) : app.isTest
+                        ? 'Remove from Test'
+                        : 'Move to Test'}
+                  </button>
                   <Link
                     href={applicantComposeHref(app.email, app.fullName)}
                     className="btn-ghost btn-sm"
